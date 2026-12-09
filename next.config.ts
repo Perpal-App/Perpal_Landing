@@ -42,8 +42,8 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       {
-        // Android retrieves this file directly from the wallet identity host.
-        source: "/:path((?!\\.well-known/assetlinks\\.json$).*)",
+        // Android and wallets fetch these assets directly from the wallet identity host.
+        source: "/:path((?!(?:\\.well-known/assetlinks\\.json|perpal-icon\\.png)$).*)",
         has: [{ type: "host", value: "wallet\\.perpal\\.xyz" }],
         destination: "https://www.perpal.xyz/:path",
         permanent: false,
