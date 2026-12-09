@@ -39,6 +39,17 @@ const nextConfig: NextConfig = {
   async headers() {
     return [{ source: "/(.*)", headers: securityHeaders }];
   },
+  async redirects() {
+    return [
+      {
+        // Android retrieves this file directly from the wallet identity host.
+        source: "/:path((?!\\.well-known/assetlinks\\.json$).*)",
+        has: [{ type: "host", value: "wallet\\.perpal\\.xyz" }],
+        destination: "https://www.perpal.xyz/:path",
+        permanent: false,
+      },
+    ];
+  },
   images: {
     /* 75 is the default and carries every image on the page. 90 exists for one:
        the markets screenshot in the closing panel, which is a near-black UI with
