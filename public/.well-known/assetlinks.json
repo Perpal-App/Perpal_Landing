@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.perpal.app",
+      "sha256_cert_fingerprints": [
+        "70:EA:29:DD:5A:73:40:FB:62:94:91:6E:BE:CB:55:C4:E7:A2:A9:40:1E:05:94:A2:B7:20:86:1D:2A:15:91:88"
+      ]
+    }
+  }
+]
