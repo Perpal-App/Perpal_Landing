@@ -1,9 +1,8 @@
 # Perpal Landing
 
-The public landing page for Perpal, a mobile, non-custodial perpetuals client on
-Solana. The site introduces Perpal's bite-sized perp education, Pacifica market
-experience, Umbra-powered private funding, and planned AI-assisted analysis,
-backtesting, and user-approved order preparation.
+The public landing page for Perpal, a self-custody finance app for Android and
+Solana Seeker. Perpal runs on Solana mainnet and includes token research, price
+alerts, Jupiter swaps, Phoenix perpetuals, and a weekly Portfolio Digest.
 
 ## Technology
 
@@ -33,6 +32,19 @@ Open [http://localhost:3000](http://localhost:3000).
 Copy `.env.example` to `.env.local` and provide the MongoDB and waitlist secrets.
 The public form posts only an email address to `POST /api/waitlist`; successful
 registrations are persisted before the existing success state appears.
+
+## Public status
+
+[status.perpal.xyz](https://status.perpal.xyz/) is a standalone status page on
+the Vercel `perpal-landing` project. Attach the subdomain to the production
+environment as a serving domain. Next.js internally rewrites only that host’s
+root to `/status` and returns a 404 for unrelated pages on the status host.
+The status route has its own layout.
+
+The server checks the mainnet gateway, Solana RPC reads, Phoenix Markets, and
+CoinGecko historical prices. Each check has a deadline, and the page shares a
+one-minute snapshot across requests. A stale snapshot is displayed as
+unconfirmed. Status responses show service labels and check times.
 
 ## Waitlist backend
 

@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
 
-export const alt = "Perpal — Private Perps. Learn, then trade.";
+export const alt = "Perpal — Learn. Save. Trade. On Solana.";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -103,7 +103,7 @@ export default function OpengraphImage() {
               color: "#0F1720",
             }}
           >
-            Private Perps. Learn, then trade.
+            Learn. Save. Trade.
           </div>
           <div
             style={{
@@ -116,8 +116,7 @@ export default function OpengraphImage() {
               maxWidth: 820,
             }}
           >
-            Bite-sized perps lessons are planned. Umbra can obscure wallet
-            links—not trades.
+            Research tokens, swap assets, and trade perps on Solana.
           </div>
         </div>
 
@@ -134,7 +133,7 @@ export default function OpengraphImage() {
         >
           <span>Solana mainnet</span>
           <span>·</span>
-          <span>Android prototype</span>
+          <span>Solana Seeker</span>
         </div>
       </div>
     ),

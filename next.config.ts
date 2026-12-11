@@ -1,4 +1,7 @@
 import type { NextConfig } from "next";
+import { status } from "./src/lib/content";
+
+const statusHost = { type: "host" as const, value: status.host.replaceAll(".", "\\.") };
 
 const production = process.env.NODE_ENV === "production";
 const contentSecurityPolicy = [
@@ -38,6 +41,20 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   async headers() {
     return [{ source: "/(.*)", headers: securityHeaders }];
+  },
+  async rewrites() {
+    return {
+      beforeFiles: [
+        { source: "/", has: [statusHost], destination: "/status" },
+        {
+          source: "/:path((?!_next/|brand/perpal-mark\\.png$|status(?:/|$)).+)",
+          has: [statusHost],
+          destination: "/status/not-found",
+        },
+      ],
+      afterFiles: [],
+      fallback: [],
+    };
   },
   async redirects() {
     return [

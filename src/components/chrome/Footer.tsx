@@ -287,9 +287,12 @@ export function Footer() {
             </div>
           </div>
 
-          <p className="relative font-ui text-xs text-paper/80 sm:text-sm">
-            {footer.notice(new Date().getFullYear())}
-          </p>
+          <div className="relative flex flex-wrap items-center gap-x-5 font-ui text-xs text-paper sm:text-sm">
+            <p className="text-paper/80">{footer.notice(new Date().getFullYear())}</p>
+            <a href={footer.status.href} className="inline-flex min-h-11 items-center underline underline-offset-4 focus-visible:outline-paper">
+              {footer.status.label}
+            </a>
+          </div>
         </div>
       </Lift>
     </footer>

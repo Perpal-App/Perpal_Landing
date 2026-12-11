@@ -1,7 +1,6 @@
 import { hero } from "@/lib/content";
 import { Backdrop } from "@/components/chrome/Backdrop";
 import { WaitlistField } from "@/components/ui/WaitlistField";
-import { UmbraLogo } from "@/components/brandlogos/Umbra";
 import { MaskedLines } from "@/components/motion/MaskedLines";
 import { FadeIn } from "@/components/motion/FadeIn";
 import { HERO_RELEASE_EVENT } from "@/components/motion/opening";
@@ -69,18 +68,7 @@ export function Hero() {
         delay={0.15}
         className="mt-7 max-w-[38ch] text-balance text-lead text-muted sm:max-w-2xl"
       >
-        <span className="block">{hero.lede.lesson}</span>
-        {/* Umbra is named by its own lockup rather than by five letters of
-            Lexend: it is the one outside party in the sentence, and a reader
-            who already trusts it should be able to recognise it at a glance.
-            Ink against the muted line, because a proper noun carries a proper
-            noun's emphasis. The space before the mark is non-breaking: a logo
-            cut from its preposition reads as a missing word. */}
-        <span className="block">
-          {hero.lede.funding.before}&nbsp;
-          <UmbraLogo label={hero.lede.funding.brand} className="text-ink" />{" "}
-          {hero.lede.funding.after}
-        </span>
+        {hero.lede.map((line) => <span className="block" key={line}>{line}</span>)}
       </FadeIn>
 
       {/* The page's one action, and it does not go anywhere — it opens into the

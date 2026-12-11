@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import "./globals.css";
+import "../globals.css";
 
 import { fontVariables } from "@/lib/fonts";
 import { site } from "@/lib/content";
@@ -11,8 +11,7 @@ import { OPENING_ACTIVE_CLASS } from "@/components/motion/opening";
 /* Search engines use the title, visible H1 and Open Graph title together to name
    the result. Keep one descriptive version across those machine-readable surfaces
    so an unknown brand name still says what the product is. */
-const socialTitle =
-  "Perpal — Gamified perps learning and private trading on Solana";
+const socialTitle = "Perpal — Token research, swaps, and perps on Solana";
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -24,9 +23,11 @@ export const metadata: Metadata = {
     "Solana",
     "non-custodial",
     "Android",
-    "Pacifica",
-    "privacy-preserving funding",
-    "Umbra",
+    "Solana Seeker",
+    "Phoenix",
+    "Jupiter",
+    "CoinGecko",
+    "price alerts",
     "perps",
   ],
   openGraph: {

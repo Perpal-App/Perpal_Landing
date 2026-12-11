@@ -31,7 +31,7 @@ import { TradeFan } from "@/components/sections/TradeFan";
  *
  * That ratio is tight, and the number worth knowing before touching this: the left plate
  * needs 694px of content width for the device, the cables' run and a card as wide as
- * "Withdraw through Umbra", and 6fr of an `xl` viewport is 606px. The composition only
+ * "Manage your position", and 6fr of an `xl` viewport is 606px. The composition only
  * clears its own width from about 1440px up; between `xl` and there, the widest card
  * runs into the plate's padding and the clip takes the difference. It was briefly 2fr/1fr
  * to buy that room and is back on instruction, because the market panel needs the width
