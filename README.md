@@ -4,6 +4,8 @@ The public landing page for Perpal, a self-custody finance app for Android and
 Solana Seeker. Perpal runs on Solana mainnet and includes token research, price
 alerts, Jupiter swaps, Phoenix perpetuals, and a weekly Portfolio Digest.
 
+[Perpal website](https://www.perpal.xyz/) · [Perpal system status](https://status.perpal.xyz/)
+
 ## Technology
 
 - Next.js 16 App Router
@@ -35,16 +37,19 @@ registrations are persisted before the existing success state appears.
 
 ## Public status
 
-[status.perpal.xyz](https://status.perpal.xyz/) is a standalone status page on
-the Vercel `perpal-landing` project. Attach the subdomain to the production
-environment as a serving domain. Next.js internally rewrites only that host’s
-root to `/status` and returns a 404 for unrelated pages on the status host.
-The status route has its own layout.
+[Perpal Status](https://status.perpal.xyz/) serves directly from its own
+subdomain on the Vercel `perpal-landing` project. The landing-page footer links
+to it. Next.js rewrites the status host’s root to `/status` and serves the app
+icon from `/perpal-icon.png`. Unrelated paths on the status host return 404.
 
-The server checks the mainnet gateway, Solana RPC reads, Phoenix Markets, and
-CoinGecko historical prices. Each check has a deadline. Each running instance
-reuses a snapshot for up to one minute and combines simultaneous refreshes into
-one check. Status responses show service labels and check times.
+The status page shows the overall state, individual service states, and the
+last check time in UTC. Its controls refresh the report, open the Perpal
+website, or contact support.
+
+The server makes read-only checks of the mainnet gateway, Solana RPC, Phoenix
+Markets, and CoinGecko historical prices. Each check has a deadline. Each
+running instance reuses a snapshot for up to one minute and combines
+simultaneous refreshes into one check.
 
 ## Waitlist backend
 

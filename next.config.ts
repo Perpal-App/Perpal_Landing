@@ -47,7 +47,7 @@ const nextConfig: NextConfig = {
       beforeFiles: [
         { source: "/", has: [statusHost], destination: "/status" },
         {
-          source: "/:path((?!_next/|brand/perpal-mark\\.png$|status(?:/|$)).+)",
+          source: "/:path((?!_next/|brand/perpal-mark\\.png$|perpal-icon\\.png$|status(?:/|$)).+)",
           has: [statusHost],
           destination: "/status/not-found",
         },
