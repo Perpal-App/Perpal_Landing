@@ -28,9 +28,9 @@ const stateLabel = {
   unknown: "Unconfirmed",
 } satisfies Record<ServiceState, string>;
 
-/* At d2's 36px floor the headline column is 280 − 20 (dot and gap) = 260px at a
-   320px viewport. The longest word, "operational", sets near 6em = 216px in
-   Dürer, so every label wraps between words and none overflows. */
+/* At d3's 28px floor the card's text column is 280 − 48 (card padding) = 232px
+   at a 320px viewport. "operational", the longest word, sets near 6em = 168px in
+   Dürer, so each label wraps only between words. */
 const summaryLabel = {
   operational: "All services operational",
   degraded: "Some services degraded",
@@ -51,14 +51,13 @@ const timeFormat = new Intl.DateTimeFormat("en", {
   timeZone: "UTC",
 });
 
-/* Text links on the sky plate. No underline: both sit where navigation sits, in
-   the header and footer rows, and Poppins 600 in `dusk` against Lexend body is
-   what marks them as actions. `dusk` measures 9.6:1 on `sky`. */
-const plateLink =
-  "inline-flex min-h-11 items-center font-ui text-sm font-semibold text-dusk transition-opacity duration-200 ease-swift hover:opacity-70";
+/* One outline construction for both secondary links, tinted for its ground:
+   `dusk` on the sky band (9.6:1), `ink` on paper. */
+const outlineLink =
+  "inline-flex min-h-11 items-center rounded-xl border px-4 font-ui text-sm font-semibold transition-colors duration-200 ease-swift";
 
-function StatusDot({ state, className = "size-2" }: { state: ServiceState; className?: string }) {
-  return <span aria-hidden="true" className={`shrink-0 rounded-full ${stateTone[state]} ${className}`} />;
+function StatusDot({ state }: { state: ServiceState }) {
+  return <span aria-hidden="true" className={`size-2 shrink-0 rounded-full ${stateTone[state]}`} />;
 }
 
 function StatusOverview({ snapshot, pending = false }: { snapshot: StatusSnapshot; pending?: boolean }) {
@@ -67,45 +66,51 @@ function StatusOverview({ snapshot, pending = false }: { snapshot: StatusSnapsho
 
   return (
     <div aria-busy={pending}>
-      {/* The signature: the overall state as a display statement on the field,
-          the same composition as the marketing hero. The dot is optically
-          centred on the first line's x-height rather than the line box: d2 leads
-          at 1.06, so 0.5em down lands it on the lowercase body. */}
-      <div role="status">
-        <div className="flex items-start gap-3 sm:gap-4">
-          <StatusDot state={state} className="mt-[0.5em] size-3 text-d2 sm:size-3.5" />
-          <h2 className="font-display text-d2 text-dusk display-bold">
+      {/* The signature: the overall state in the display face on a white card
+          lifting off the sky band. The freshness time and Refresh sit with it,
+          because they qualify this statement and not any one row. */}
+      <section
+        role="status"
+        aria-labelledby="status-summary"
+        className="grid gap-6 rounded-3xl border border-line bg-paper p-6 shadow-pill sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-8 sm:p-8"
+      >
+        <div className="min-w-0">
+          <h2 id="status-summary" className="font-display text-d3 text-ink">
+            {/* Inline rather than a flex sibling, so `vertical-align: middle`
+                centres it on the lowercase of the first line at any wrap, and
+                sized in em so it scales with the step. */}
+            <span
+              aria-hidden="true"
+              className={`mr-[0.35em] inline-block size-[0.28em] rounded-full align-middle ${stateTone[state]}`}
+            />
             {pending ? "Checking services…" : summaryLabel[state]}
           </h2>
-        </div>
-        <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
-          <p className="nums font-ui text-sm text-dusk">
+          <p className="nums mt-3 font-ui text-sm text-muted">
             {checkedAt === null ? pending ? "Running checks" : "No recent result" : (
               <>Last checked <time dateTime={checkedAt.toISOString()}>{timeFormat.format(checkedAt)} UTC</time></>
             )}
           </p>
-          <form method="get">
-            <Button type="submit" size="sm" magnetic={false} disabled={pending}>
-              Refresh
-            </Button>
-          </form>
         </div>
-      </div>
+        <form method="get" className="justify-self-start sm:justify-self-end">
+          <Button type="submit" size="sm" magnetic={false} disabled={pending}>
+            Refresh
+          </Button>
+        </form>
+      </section>
 
-      {/* White on `sky` is the separation; no border or shadow is needed. */}
-      <section aria-labelledby="services-heading" className="mt-12 sm:mt-16">
-        <h2 id="services-heading" className="sr-only">Services</h2>
-        <ul className="divide-y divide-line rounded-3xl bg-paper">
+      <section aria-labelledby="services-heading" className="mt-12">
+        <h2 id="services-heading" className="mb-4 font-ui text-lg font-semibold">Services</h2>
+        <ul className="divide-y divide-line rounded-2xl border border-line">
           {snapshot.services.map((service) => (
             <li
               key={service.label}
-              className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 px-5 py-5 sm:gap-x-6 sm:px-8"
+              className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 px-5 py-4 sm:gap-x-6 sm:px-6"
             >
               <div className="min-w-0">
-                <h3 className="font-ui text-base font-medium text-ink">{service.label}</h3>
+                <h3 className="font-ui text-base font-medium">{service.label}</h3>
                 <p className="mt-1 text-sm text-muted">{service.detail}</p>
               </div>
-              <span className="inline-flex items-center gap-2 font-ui text-sm font-medium text-ink">
+              <span className="inline-flex items-center gap-2 font-ui text-sm font-medium">
                 <StatusDot state={pending ? "unknown" : service.state} />
                 {pending ? "Checking" : stateLabel[service.state]}
               </span>
@@ -124,25 +129,35 @@ async function CurrentStatus() {
 
 export default function StatusPage() {
   return (
-    <div className="flex min-h-svh flex-col bg-sky">
-      <header className="mx-auto flex w-full max-w-4xl flex-wrap items-center justify-between gap-x-4 px-5 pt-4 sm:px-8 sm:pt-6">
-        <h1 className="flex items-center gap-2 text-dusk">
-          <Logo bold markClassName="size-7" wordClassName="text-2xl" />
-          <span className="font-ui text-lg font-medium">Status</span>
-        </h1>
-        <a href={site.url} className={plateLink}>Website</a>
+    <div className="min-h-svh bg-paper">
+      {/* `sky` because the card overlapping its lower edge is white, and only a
+          field with real colour in it separates the two. `pb` is the band left
+          under the header row; the card climbs 40px (48px from `sm`) of it
+          through `main`'s negative margin, so the two numbers move together. */}
+      <header className="bg-sky pb-16 sm:pb-20">
+        <div className="mx-auto flex min-h-20 max-w-3xl items-center justify-between gap-4 px-5 sm:px-8">
+          <h1 className="flex items-center gap-2.5 text-dusk">
+            <Logo bold markClassName="size-7" wordClassName="text-2xl" />
+            <span className="font-ui text-lg font-medium">Status</span>
+          </h1>
+          <a href={site.url} className={`${outlineLink} border-dusk/30 text-dusk hover:border-dusk`}>
+            Website
+          </a>
+        </div>
       </header>
 
-      <main className="mx-auto w-full max-w-4xl flex-1 px-5 pt-12 pb-12 sm:px-8 sm:pt-20">
+      <main className="mx-auto -mt-10 max-w-3xl px-5 pb-16 sm:-mt-12 sm:px-8">
         <Suspense fallback={<StatusOverview snapshot={unknownStatus()} pending />}>
           <CurrentStatus />
         </Suspense>
-      </main>
 
-      <footer className="mx-auto flex w-full max-w-4xl flex-wrap items-center justify-between gap-x-6 px-5 pb-6 sm:px-8">
-        <p className="py-3 text-sm text-dusk">Read-only checks for the services listed above.</p>
-        <a href={footer.email.href} className={plateLink}>Contact support</a>
-      </footer>
+        <footer className="mt-12 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-line pt-6">
+          <p className="text-sm text-muted">Read-only checks for the services listed above.</p>
+          <a href={footer.email.href} className={`${outlineLink} border-line-strong text-ink hover:border-ink`}>
+            Contact support
+          </a>
+        </footer>
+      </main>
     </div>
   );
 }
