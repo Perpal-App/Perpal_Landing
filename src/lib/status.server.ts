@@ -1,9 +1,7 @@
-import { unstable_cache } from "next/cache";
-
 const gateway = "https://perpal-gateway-mainnet.perpal-app.workers.dev";
 const phoenix = "https://perp-api.phoenix.trade";
 const timeoutMs = 6_000;
-export const maxStatusAgeMs = 3 * 60_000;
+const snapshotTtlMs = 60_000;
 
 export type ServiceState = "operational" | "degraded" | "unavailable" | "unknown";
 
@@ -99,33 +97,46 @@ async function checkProbe(probe: Probe): Promise<ServiceState> {
       redirect: "error",
       signal: AbortSignal.timeout(timeoutMs),
     });
-    if (response.status >= 500) return "unavailable";
-    if (!response.ok) return "unknown";
+    if (!response.ok) {
+      console.warn("[Perpal status] Probe returned an error", {
+        service: probe.label,
+        httpStatus: response.status,
+      });
+      return response.status >= 500 ? "unavailable" : "unknown";
+    }
     const data: unknown = await response.json();
     if (data === null || typeof data !== "object" || Array.isArray(data)) return "unknown";
     return probe.read(data as Record<string, unknown>);
-  } catch {
+  } catch (error) {
+    console.warn("[Perpal status] Probe could not be completed", {
+      service: probe.label,
+      errorType: error instanceof Error ? error.name : "UnknownError",
+    });
     return "unknown";
   }
 }
 
-const readStatus = unstable_cache(async (): Promise<StatusSnapshot> => {
+let snapshot: StatusSnapshot | null = null;
+let pending: Promise<StatusSnapshot> | null = null;
+
+async function checkServices(): Promise<StatusSnapshot> {
   const services = await Promise.all(probes.map(async (probe) => ({
     label: probe.label,
     detail: probe.detail,
     state: await checkProbe(probe),
   })));
 
-  return { checkedAt: Date.now(), services };
-}, ["perpal-mainnet-status-v1"], { revalidate: 60 });
+  snapshot = { checkedAt: Date.now(), services };
+  return snapshot;
+}
 
-export async function readCurrentStatus(): Promise<StatusSnapshot> {
-  try {
-    const snapshot = await readStatus();
-    return snapshot.checkedAt !== null && Date.now() - snapshot.checkedAt <= maxStatusAgeMs
-      ? snapshot
-      : unknownStatus();
-  } catch {
-    return unknownStatus();
+export function readCurrentStatus(): Promise<StatusSnapshot> {
+  if (snapshot?.checkedAt != null && Date.now() - snapshot.checkedAt < snapshotTtlMs) {
+    return Promise.resolve(snapshot);
   }
+
+  pending ??= checkServices().finally(() => {
+    pending = null;
+  });
+  return pending;
 }

@@ -42,9 +42,9 @@ root to `/status` and returns a 404 for unrelated pages on the status host.
 The status route has its own layout.
 
 The server checks the mainnet gateway, Solana RPC reads, Phoenix Markets, and
-CoinGecko historical prices. Each check has a deadline, and the page shares a
-one-minute snapshot across requests. A stale snapshot is displayed as
-unconfirmed. Status responses show service labels and check times.
+CoinGecko historical prices. Each check has a deadline. Each running instance
+reuses a snapshot for up to one minute and combines simultaneous refreshes into
+one check. Status responses show service labels and check times.
 
 ## Waitlist backend
 
