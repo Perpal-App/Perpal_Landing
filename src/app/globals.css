@@ -173,6 +173,16 @@
   --color-long: #0f7f46;
   --color-short: #d2264c;
 
+  /* -- Service health ----------------------------------------------------
+     The status page's three states, kept apart from `long` and `short`
+     because a service being up is not a market moving. Dots only, never
+     fields. Each clears 3:1 as a UI graphic on both surfaces it lands on:
+     fern 5.5:1 on paper and 3.7:1 on sky, ochre 5.0:1 and 3.1:1, brick
+     6.5:1 and 4.4:1. Unconfirmed uses `muted`. */
+  --color-fern: #047857;
+  --color-ochre: #b45309;
+  --color-brick: #b91c1c;
+
   /* -- Families --------------------------------------------------------
      Three faces, and only three. The variables they point at come from
      `src/lib/fonts.ts`, and each already carries its own metric-matched
